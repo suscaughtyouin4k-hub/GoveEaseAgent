@@ -1,0 +1,4 @@
+# Citizen Portal (app.py), Administration Portal (admin_app.py) and public queue screen (queue_screen.py)
+boto3==1.44.23
+streamlit==1.68.0
+requests==2.34.2

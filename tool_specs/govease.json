@@ -1,0 +1,521 @@
+[
+  {
+    "name": "extract_document",
+    "description": "Read an uploaded document with Amazon Textract and return its form fields plus the extracted document type, number, holder name, issue date, expiry date and issuing authority. Use the document key given in the message (citizens/... for citizen uploads, or samples/... for synthetic workshop documents such as samples/national-id.pdf).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_key": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "document_key"
+      ]
+    }
+  },
+  {
+    "name": "lookup_service",
+    "description": "Get one active government service or renewal process: English and Arabic names, type (NEW_ISSUANCE or RENEWAL), document type, department, description, fee and currency, processing days, validity months, required documents, eligibility rules and notes. Accepts a service id (for example SVC-ID-RENEW) or a name in English or Arabic. Quote only these values.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "service_type": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "service_type"
+      ]
+    }
+  },
+  {
+    "name": "submit_application",
+    "description": "Submit an application and return its id, status (SUBMITTED) and payment status (NOT_DUE). For a document renewal also pass document_id, application_type RENEWAL and confirmed=true, only after the citizen has explicitly confirmed. Identity fields come from verified records; form_data may contain only contact_phone, preferred_language and notes. If supporting documents are missing, ask the citizen to complete the request in the portal (Renewal request). Staff cannot submit on a citizen's behalf through the assistant: that is done in the Administration Portal (Assisted Submission) after an identity check and the citizen's consent. New civil ID and passport applications (staff_only_submission) are refused for citizens: offer book_appointment instead. Through the assistant this only prepares the action: nothing happens until the person presses Confirm in GovEase. Tell them that, and never say it is done before they confirm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "service_type": {
+          "type": "string"
+        },
+        "form_data": {
+          "type": "object"
+        },
+        "citizen_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        },
+        "document_id": {
+          "type": "string"
+        },
+        "application_type": {
+          "type": "string",
+          "enum": [
+            "GENERAL",
+            "RENEWAL"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "requirement_index": {
+                "type": "integer"
+              },
+              "upload_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "service_type",
+        "form_data",
+        "citizen_id"
+      ]
+    }
+  },
+  {
+    "name": "check_status",
+    "description": "Return an application the citizen owns: status, payment status, status history, service, fee, submitted date and attachments.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "application_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "application_id"
+      ]
+    }
+  },
+  {
+    "name": "book_appointment",
+    "description": "Book an appointment for a service. Through the assistant this only prepares the action: nothing happens until the person presses Confirm in GovEase. Tell them that, and never say it is done before they confirm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "service_type": {
+          "type": "string"
+        },
+        "preferred_date": {
+          "type": "string"
+        },
+        "citizen_id": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "time_slot": {
+          "type": "string"
+        },
+        "application_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "service_type",
+        "preferred_date"
+      ]
+    }
+  },
+  {
+    "name": "translate_text",
+    "description": "Translate text to the citizen's language (ISO code such as ar or en).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "target_language": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "text",
+        "target_language"
+      ]
+    }
+  },
+  {
+    "name": "get_my_profile",
+    "description": "Return the signed-in user's role, account and linked citizen profile.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "list_service_catalog",
+    "description": "List the active services and renewal processes citizens can request, with bilingual names, fees, processing times, validity, required documents and eligibility. Values come from the configured catalog; when demonstration_data is true say they are demonstration values. Services with staff_only_submission are applied for in person at the Renewal Centre (see how_to_apply).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "service_type": {
+          "type": "string",
+          "enum": [
+            "NEW_ISSUANCE",
+            "RENEWAL"
+          ]
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "list_notifications",
+    "description": "List the signed-in user's notifications.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "unread_only": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_my_documents",
+    "description": "The signed-in citizen's documents with type, masked number, expiry date, days remaining and status (VALID, EXPIRING_SOON, EXPIRED, UNDER_RENEWAL, INVALID, SUPERSEDED). Staff may pass citizen_id of a citizen in their scope.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "citizen_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_expiring_documents",
+    "description": "Documents expiring within within_days (default: the configured expiring-soon period) or already expired, with eligibility and the next reminder date. For staff without citizen_id: expiring documents in their scope.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "within_days": {
+          "type": "integer"
+        },
+        "citizen_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_renewal_plan",
+    "description": "The signed-in citizen's renewal plan: for every current document the type, masked number, expiry date, days remaining, status (VALID, EXPIRING_SOON, EXPIRED, UNDER_RENEWAL, INVALID), renewal fee, currency, processing days, required documents and eligibility, plus the total cost of renewals due within within_days (default: the expiring-soon threshold). Fees and rules come only from the services table; demonstration values are flagged. Use this to answer which documents expire soon and what renewals cost.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "within_days": {
+          "type": "integer"
+        },
+        "citizen_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_service_requirements",
+    "description": "What a service needs: fee, currency, processing time, validity, required documents and eligibility, from the services table. With document_id: the renewal of that document, with eligibility, supporting documents on file or missing, and whether it can be submitted. Services with staff_only_submission are applied for in person.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "service_type": {
+          "type": "string"
+        },
+        "document_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "calculate_renewal_fees",
+    "description": "Renewal fees for document_ids (default: documents due within within_days) with totals per currency. Fees come only from the services table; documents without a configured fee are listed in fee_not_configured, never estimated. Say when demonstration_data is true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "within_days": {
+          "type": "integer"
+        },
+        "citizen_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "submit_renewal",
+    "description": "Submit the renewal of one of the citizen's documents after they reviewed the requirements and fee. contact_phone, preferred_language (en or ar) and notes are optional; identity fields come from verified records. If supporting documents are missing, send the citizen to the Renewal request page. Through the assistant this only prepares the action: nothing happens until the person presses Confirm in GovEase. Tell them that, and never say it is done before they confirm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string"
+        },
+        "contact_phone": {
+          "type": "string"
+        },
+        "preferred_language": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "document_id"
+      ]
+    }
+  },
+  {
+    "name": "get_my_applications",
+    "description": "The citizen's applications with type (RENEWAL, NEW_ISSUANCE, GENERAL), status, payment status, fee and channel. Optional status and application_type filters.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "application_type": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "citizen_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_payment_status",
+    "description": "Payment status of an application: fee, currency, payments, receipt numbers and the next step (PAY_IN_MY_APPLICATIONS, PAYMENT_DUE_AFTER_APPROVAL, PAID, NO_FEE, ON_HOLD). The assistant cannot take or record payments; the citizen pays in My Applications.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "application_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "application_id"
+      ]
+    }
+  },
+  {
+    "name": "get_document_status",
+    "description": "Status of one document: validity, days remaining, an open renewal and its application, superseded or invalid details.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": [
+        "document_id"
+      ]
+    }
+  },
+  {
+    "name": "get_renewal_history",
+    "description": "Past and open renewals of the citizen (or of one document) with the application outcome and the new document.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string"
+        },
+        "citizen_id": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_admin_statistics",
+    "description": "Administrators: dashboard KPIs (citizens, documents, requests by type, approvals, payments) for an optional date range (YYYY-MM-DD) and department. Staff agents: counts in their own department and assignments. Read only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "date_from": {
+          "type": "string"
+        },
+        "date_to": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_unassigned_requests",
+    "description": "Staff and administrators: open requests without an assignee, oldest first, with type and days waiting. Optional application_type (RENEWAL, NEW_ISSUANCE, GENERAL) and department. Assigning is done in the Administration Portal.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "application_type": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_staff_workload",
+    "description": "Administrators: open tasks and capacity per active staff member, and who is over capacity. Staff agents: only their own tasks.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "department": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_walk_in_queue",
+    "description": "The Renewal Centre walk-in queue for a branch (default MAIN): waiting tickets, tickets at counters and estimated waits. Staff see counters and today's figures; others see ticket numbers only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "actor_id": {
+          "type": "string",
+          "description": "Set by the system. Leave empty."
+        }
+      },
+      "required": []
+    }
+  }
+]

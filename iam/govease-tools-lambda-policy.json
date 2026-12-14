@@ -1,0 +1,60 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GovEaseTables",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/workshop-govease-records",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/workshop-govease-records/index/*",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/workshop-govease-services",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/workshop-govease-applications"
+      ]
+    },
+    {
+      "Sid": "DocumentFilesPrivateBucket",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": [
+        "arn:aws:s3:::DOCUMENTS_BUCKET/citizens/*",
+        "arn:aws:s3:::DOCUMENTS_BUCKET/samples/*"
+      ]
+    },
+    {
+      "Sid": "ReadDocumentsWithTextract",
+      "Effect": "Allow",
+      "Action": ["textract:AnalyzeDocument"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "LegacyTranslateTool",
+      "Effect": "Allow",
+      "Action": ["translate:TranslateText"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadConfiguration",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParameter"],
+      "Resource": "arn:aws:ssm:REGION:ACCOUNT_ID:parameter/app/workshop/govease/*"
+    },
+    {
+      "Sid": "PortalEditableSettings",
+      "Effect": "Allow",
+      "Action": ["ssm:PutParameter"],
+      "Resource": [
+        "arn:aws:ssm:REGION:ACCOUNT_ID:parameter/app/workshop/govease/renewal-settings",
+        "arn:aws:ssm:REGION:ACCOUNT_ID:parameter/app/workshop/govease/departments"
+      ]
+    }
+  ]
+}

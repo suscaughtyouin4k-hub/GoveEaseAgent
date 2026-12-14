@@ -1,0 +1,4 @@
+# Local test dependencies (not deployed). Run: python -m pytest tests
+boto3
+moto[dynamodb,ssm,s3]>=5
+pytest>=8

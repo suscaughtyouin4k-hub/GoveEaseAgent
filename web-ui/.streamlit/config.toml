@@ -1,0 +1,14 @@
+# Streamlit settings for the shared web interface. Streamlit reads this file from
+# .streamlit/config.toml in the folder you run it from, so keep it next to app.py.
+
+[server]
+# Listen on this machine only. Do not change this to 0.0.0.0: the app calls your agent
+# with your local AWS credentials, so anyone who can reach the port can use them.
+address = "127.0.0.1"
+port = 8501
+headless = true
+# Documents are limited to 5 MB; the backend enforces the same limit.
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false
